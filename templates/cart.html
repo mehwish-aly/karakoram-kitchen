@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Order Bag — Karakoram Kitchen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div id="kk-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow" style="color:#f6b394;">Review &amp; Adjust</span>
+      <h1>Your Order Bag</h1>
+      <p>Update quantities, check delivery charges, and proceed when you're ready to order.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding-top:38px;">
+    <div class="container" id="cart-root">
+      <div class="skeleton" style="height:260px;"></div>
+    </div>
+  </main>
+
+  <div id="kk-footer"></div>
+
+  <script src="/static/js/app.js"></script>
+  <script>
+    (async () => {
+      await KK.init();
+
+      function renderCartPage() {
+        const root = document.getElementById("cart-root");
+        const cart = KK.getCart();
+
+        if (!cart.items || !cart.items.length) {
+          root.innerHTML = `
+            <div class="empty-state">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              <h3>Your bag is currently empty</h3>
+              <p>Add some freshly prepared Hunza mamtu, crispy chapshuro, or sizzling iron-wok karahi to get started.</p>
+              <a href="/menu" class="btn btn-primary btn-lg">Explore Food Menu</a>
+            </div>
+          `;
+          return;
+        }
+
+        const remaining = Math.max(0, (cart.free_delivery_threshold || 3500) - cart.subtotal);
+        root.innerHTML = `
+          <div class="split-layout">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--kk-border);margin-bottom:6px;">
+                <h2 class="font-serif" style="font-size:1.45rem;">Selected Dishes (${cart.item_count})</h2>
+                <a href="/menu" class="btn btn-outline btn-sm">+ Add More Dishes</a>
+              </div>
+              ${cart.items
+                .map(
+                  (item) => `
+                <div class="cart-item-row">
+                  <img class="cart-thumb" src="${KK.esc(item.image_url)}" alt="${KK.esc(item.name)}" />
+                  <div>
+                    <div style="font-size:0.75rem;color:var(--kk-ink-subtle);font-weight:600;">${KK.esc(item.category_name)}</div>
+                    <strong style="font-size:1rem;color:var(--kk-charcoal);display:block;margin:2px 0;">${KK.esc(item.name)}</strong>
+                    <div style="font-size:0.84rem;color:var(--kk-ink-muted);">${KK.formatPKR(item.price)} each${item.serving_size ? ` &bull; ${KK.esc(item.serving_size)}` : ""}</div>
+                    ${item.notes ? `<div style="font-size:0.8rem;color:var(--kk-primary);margin-top:4px;">Note: ${KK.esc(item.notes)}</div>` : ""}
+                    ${!item.is_available ? `<span class="badge badge-danger" style="margin-top:6px;">Currently unavailable — please remove</span>` : ""}
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+                    <strong class="tabular" style="font-size:1.05rem;">${KK.formatPKR(item.line_total)}</strong>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <div class="qty-control">
+                        <button type="button" data-dec="${item.id}" data-qty="${item.quantity}">−</button>
+                        <span>${item.quantity}</span>
+                        <button type="button" data-inc="${item.id}" data-qty="${item.quantity}">+</button>
+                      </div>
+                      <button type="button" class="icon-btn" style="width:34px;height:34px;color:var(--kk-danger);" data-rem="${item.id}" aria-label="Remove item">${KK.ICONS.trash}</button>
+                    </div>
+                  </div>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+
+            <aside class="card summary-card">
+              <h3 class="font-serif" style="font-size:1.35rem;margin-bottom:14px;">Order Summary</h3>
+              ${
+                remaining > 0
+                  ? `<div class="free-ship-bar">Add ${KK.formatPKR(remaining)} more to unlock free delivery.</div>`
+                  : `<div class="free-ship-bar">Great choice! You've unlocked free delivery.</div>`
+              }
+              <div class="summary-row"><span>Subtotal (${cart.item_count} items)</span><strong class="tabular">${KK.formatPKR(cart.subtotal)}</strong></div>
+              <div class="summary-row"><span>Delivery Fee</span><strong class="tabular">${cart.delivery_fee === 0 ? "Free" : KK.formatPKR(cart.delivery_fee)}</strong></div>
+              <div class="summary-row total"><span>Total</span><span class="tabular">${KK.formatPKR(cart.total)}</span></div>
+              <a href="/checkout" class="btn btn-primary btn-block btn-lg" style="margin-top:18px;">Proceed to Checkout &rarr;</a>
+              ${
+                !KK.getUser()
+                  ? `<p class="muted" style="font-size:0.8rem;text-align:center;margin:12px 0 0;">You'll be asked to sign in or create an account at checkout. Your bag will be saved automatically.</p>`
+                  : ""
+              }
+            </aside>
+          </div>
+        `;
+
+        root.querySelectorAll("[data-dec]").forEach((b) =>
+          b.addEventListener("click", () => KK.updateCartQty(Number(b.dataset.dec), Number(b.dataset.qty) - 1))
+        );
+        root.querySelectorAll("[data-inc]").forEach((b) =>
+          b.addEventListener("click", () => KK.updateCartQty(Number(b.dataset.inc), Number(b.dataset.qty) + 1))
+        );
+        root.querySelectorAll("[data-rem]").forEach((b) =>
+          b.addEventListener("click", () => KK.removeCartItem(Number(b.dataset.rem)))
+        );
+      }
+
+      document.addEventListener("kk:cart-updated", renderCartPage);
+      renderCartPage();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In &amp; Register — Karakoram Kitchen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div id="kk-header"></div>
+
+  <main class="auth-shell">
+    <div class="auth-visual">
+      <img src="/static/images/auth-dining.jpg" alt="Karakoram Kitchen table with Kashmiri chai and traditional bread" />
+      <div class="auth-visual-overlay">
+        <span class="eyebrow" style="color:#f6b394;margin-bottom:10px;">Welcome to the Table</span>
+        <h2>Warm Hospitality, Delivered Fresh.</h2>
+        <p>Create your account to save your delivery details, track live kitchen status, and reorder your favorite Karakoram dishes effortlessly.</p>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab" id="tab-login" role="tab">Sign In</button>
+          <button type="button" class="auth-tab" id="tab-register" role="tab">Create Account</button>
+        </div>
+
+        <div id="auth-alert"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" novalidate style="display:none;">
+          <h2 class="font-serif" style="font-size:1.75rem;margin-bottom:4px;color:var(--kk-charcoal);">Welcome Back</h2>
+          <p class="muted" style="margin:0 0 22px;font-size:0.9rem;">Sign in with your email and password to continue.</p>
+
+          <div class="form-group" style="margin-bottom:14px;">
+            <label class="form-label" for="login-email">Email Address</label>
+            <input id="login-email" type="email" class="form-control" autocomplete="email" placeholder="you@example.com" required />
+            <div class="field-error" data-err="login-email"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:20px;">
+            <label class="form-label" for="login-password">Password</label>
+            <div class="pw-wrap">
+              <input id="login-password" type="password" class="form-control" autocomplete="current-password" placeholder="Enter your password" required />
+              <button type="button" class="pw-toggle" data-toggle-pw="login-password" aria-label="Show password"></button>
+            </div>
+            <div class="field-error" data-err="login-password"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-submit">Sign In</button>
+
+          <p class="muted" style="text-align:center;margin:18px 0 0;font-size:0.88rem;">
+            New to Karakoram Kitchen? <button type="button" id="go-register" style="border:none;background:none;color:var(--kk-primary);font-weight:700;padding:0;">Create an account</button>
+          </p>
+        </form>
+
+        <!-- Registration Form -->
+        <form id="register-form" novalidate style="display:none;">
+          <h2 class="font-serif" style="font-size:1.75rem;margin-bottom:4px;color:var(--kk-charcoal);">Create Account</h2>
+          <p class="muted" style="margin:0 0 20px;font-size:0.9rem;">Enter your details below for fast, accurate food delivery.</p>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="reg-name">Full Name</label>
+              <input id="reg-name" type="text" class="form-control" autocomplete="name" placeholder="Your full name" required />
+              <div class="field-error" data-err="full_name"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-email">Email Address</label>
+              <input id="reg-email" type="email" class="form-control" autocomplete="email" placeholder="name@example.com" required />
+              <div class="field-error" data-err="email"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-phone">Phone Number</label>
+              <input id="reg-phone" type="tel" class="form-control" autocomplete="tel" placeholder="+92 300 1234567" required />
+              <div class="field-error" data-err="phone"></div>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="reg-address">Delivery Address</label>
+              <input id="reg-address" type="text" class="form-control" autocomplete="street-address" placeholder="House #, Street, Sector / Area" required />
+              <div class="field-error" data-err="address"></div>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="reg-city">City</label>
+              <select id="reg-city" class="form-control">
+                <option value="Islamabad">Islamabad</option>
+                <option value="Rawalpindi">Rawalpindi</option>
+                <option value="Gilgit">Gilgit</option>
+                <option value="Hunza">Hunza</option>
+                <option value="Skardu">Skardu</option>
+                <option value="Lahore">Lahore</option>
+                <option value="Karachi">Karachi</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-password">Password</label>
+              <div class="pw-wrap">
+                <input id="reg-password" type="password" class="form-control" autocomplete="new-password" placeholder="8+ chars (A-Z &amp; 0-9)" required />
+                <button type="button" class="pw-toggle" data-toggle-pw="reg-password" aria-label="Show password"></button>
+              </div>
+              <div class="pw-meter"><span id="pw-strength-bar"></span></div>
+              <div class="pw-hint" id="pw-strength-label">Use 8+ characters with letters and numbers.</div>
+              <div class="field-error" data-err="password"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-confirm">Confirm Password</label>
+              <div class="pw-wrap">
+                <input id="reg-confirm" type="password" class="form-control" autocomplete="new-password" placeholder="Re-enter password" required />
+                <button type="button" class="pw-toggle" data-toggle-pw="reg-confirm" aria-label="Show password"></button>
+              </div>
+              <div class="field-error" data-err="confirm_password"></div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="reg-submit" style="margin-top:8px;">Create Account</button>
+
+          <p class="muted" style="text-align:center;margin:16px 0 0;font-size:0.88rem;">
+            Already have an account? <button type="button" id="go-login" style="border:none;background:none;color:var(--kk-primary);font-weight:700;padding:0;">Sign in</button>
+          </p>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/js/app.js"></script>
+  <script>
+    (async () => {
+      const ctx = await KK.init();
+      const params = new URLSearchParams(window.location.search);
+      const nextUrl = params.get("next") || "";
+
+      if (ctx.user) {
+        if (nextUrl && nextUrl.startsWith("/")) {
+          window.location.href = nextUrl;
+          return;
+        }
+        window.location.href = ctx.user.role === "admin" ? "/admin" : "/orders";
+        return;
+      }
+
+      const tabLogin = document.getElementById("tab-login");
+      const tabReg = document.getElementById("tab-register");
+      const loginForm = document.getElementById("login-form");
+      const regForm = document.getElementById("register-form");
+      const alertEl = document.getElementById("auth-alert");
+
+      function clearErrors() {
+        alertEl.innerHTML = "";
+        document.querySelectorAll(".field-error").forEach((el) => (el.textContent = ""));
+        document.querySelectorAll(".form-control.invalid").forEach((el) => el.classList.remove("invalid"));
+      }
+
+      function showAlert(msg, type = "error") {
+        alertEl.innerHTML = `<div class="alert alert-${type}">${KK.esc(msg)}</div>`;
+      }
+
+      function setFieldError(key, msg, inputId) {
+        const el = document.querySelector(`[data-err="${key}"]`);
+        if (el) el.textContent = msg;
+        if (inputId) document.getElementById(inputId)?.classList.add("invalid");
+      }
+
+      function switchMode(mode) {
+        clearErrors();
+        const isReg = mode === "register";
+        tabLogin.classList.toggle("active", !isReg);
+        tabReg.classList.toggle("active", isReg);
+        loginForm.style.display = isReg ? "none" : "block";
+        regForm.style.display = isReg ? "block" : "none";
+        document.title = isReg ? "Create Account — Karakoram Kitchen" : "Sign In — Karakoram Kitchen";
+      }
+
+      tabLogin.addEventListener("click", () => switchMode("login"));
+      tabReg.addEventListener("click", () => switchMode("register"));
+      document.getElementById("go-register").addEventListener("click", () => switchMode("register"));
+      document.getElementById("go-login").addEventListener("click", () => switchMode("login"));
+
+      // Password visibility toggles
+      document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
+        btn.innerHTML = KK.ICONS.eye;
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.dataset.togglePw);
+          const show = input.type === "password";
+          input.type = show ? "text" : "password";
+          btn.innerHTML = show ? KK.ICONS.eyeOff : KK.ICONS.eye;
+        });
+      });
+
+      // Live password strength indicator
+      const regPw = document.getElementById("reg-password");
+      const bar = document.getElementById("pw-strength-bar");
+      const label = document.getElementById("pw-strength-label");
+      regPw.addEventListener("input", () => {
+        const v = regPw.value;
+        let score = 0;
+        if (v.length >= 8) score++;
+        if (/[A-Za-z]/.test(v) && /\d/.test(v)) score++;
+        if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+        if (/[^A-Za-z0-9]/.test(v) || v.length >= 12) score++;
+        const widths = ["0%", "25%", "50%", "75%", "100%"];
+        const colors = ["#e7dfd3", "#d92d20", "#dc6803", "#c98a1f", "#1f4e43"];
+        const labels = [
+          "Use 8+ characters with letters and numbers.",
+          "Weak — add numbers and mix case.",
+          "Fair — almost there, add a capital letter or symbol.",
+          "Good password strength.",
+          "Strong password.",
+        ];
+        bar.style.width = widths[score];
+        bar.style.background = colors[score];
+        label.textContent = labels[score];
+      });
+
+      // Login submission
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearErrors();
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+        let valid = true;
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) {
+          setFieldError("login-email", "Enter a valid email address.", "login-email");
+          valid = false;
+        }
+        if (!password) {
+          setFieldError("login-password", "Enter your password.", "login-password");
+          valid = false;
+        }
+        if (!valid) return;
+
+        const btn = document.getElementById("login-submit");
+        btn.disabled = true;
+        btn.textContent = "Signing in...";
+        try {
+          const res = await KK.api("/api/auth/login", {
+            method: "POST",
+            body: { email, password },
+          });
+          KK.setUser(res.user);
+          await KK.syncGuestCartOnLogin();
+          KK.toast(`Welcome back, ${res.user.full_name.split(" ")[0]}!`);
+          if (nextUrl && nextUrl.startsWith("/")) {
+            window.location.href = nextUrl;
+          } else if (res.user.role === "admin") {
+            window.location.href = "/admin";
+          } else {
+            window.location.href = "/menu";
+          }
+        } catch (err) {
+          showAlert(err.message);
+          btn.disabled = false;
+          btn.textContent = "Sign In";
+        }
+      });
+
+      // Register submission
+      regForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearErrors();
+        const payload = {
+          full_name: document.getElementById("reg-name").value.trim(),
+          email: document.getElementById("reg-email").value.trim(),
+          phone: document.getElementById("reg-phone").value.trim(),
+          address: document.getElementById("reg-address").value.trim(),
+          city: document.getElementById("reg-city").value,
+          password: document.getElementById("reg-password").value,
+          confirm_password: document.getElementById("reg-confirm").value,
+        };
+        let valid = true;
+        if (payload.full_name.length < 2) {
+          setFieldError("full_name", "Enter your full name.", "reg-name");
+          valid = false;
+        }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(payload.email)) {
+          setFieldError("email", "Enter a valid email address.", "reg-email");
+          valid = false;
+        }
+        const digits = payload.phone.replace(/\D/g, "");
+        if (digits.length < 9 || digits.length > 15) {
+          setFieldError("phone", "Enter a valid phone number (9–15 digits).", "reg-phone");
+          valid = false;
+        }
+        if (payload.address.length < 6) {
+          setFieldError("address", "Enter your complete street address.", "reg-address");
+          valid = false;
+        }
+        if (payload.password.length < 8 || !/[A-Za-z]/.test(payload.password) || !/\d/.test(payload.password)) {
+          setFieldError("password", "Use at least 8 characters with letters and numbers.", "reg-password");
+          valid = false;
+        }
+        if (payload.password !== payload.confirm_password) {
+          setFieldError("confirm_password", "Passwords do not match.", "reg-confirm");
+          valid = false;
+        }
+        if (!valid) return;
+
+        const btn = document.getElementById("reg-submit");
+        btn.disabled = true;
+        btn.textContent = "Creating account...";
+        try {
+          const res = await KK.api("/api/auth/register", {
+            method: "POST",
+            body: payload,
+          });
+          KK.setUser(res.user);
+          await KK.syncGuestCartOnLogin();
+          KK.toast("Account created! Welcome to Karakoram Kitchen.");
+          window.location.href = nextUrl && nextUrl.startsWith("/") ? nextUrl : "/menu";
+        } catch (err) {
+          if (err.field) {
+            const inputMap = {
+              full_name: "reg-name",
+              email: "reg-email",
+              phone: "reg-phone",
+              address: "reg-address",
+              password: "reg-password",
+              confirm_password: "reg-confirm",
+            };
+            setFieldError(err.field, err.message, inputMap[err.field]);
+          }
+          showAlert(err.message);
+          btn.disabled = false;
+          btn.textContent = "Create Account";
+        }
+      });
+
+      const isRegisterRoute = window.location.pathname.replace(/\/+$/, "") === "/register";
+      switchMode(isRegisterRoute ? "register" : "login");
+    })();
+  </script>
+</body>
+</html>

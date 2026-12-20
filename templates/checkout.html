@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — Karakoram Kitchen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div id="kk-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow" style="color:#f6b394;">Complete Your Order</span>
+      <h1>Checkout</h1>
+      <p>Confirm your fulfillment method, delivery details, and preferred payment option.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding-top:38px;">
+    <div class="container" id="checkout-root">
+      <div class="skeleton" style="height:360px;"></div>
+    </div>
+  </main>
+
+  <div id="kk-footer"></div>
+
+  <script src="/static/js/app.js"></script>
+  <script>
+    (async () => {
+      const ctx = await KK.init();
+      const root = document.getElementById("checkout-root");
+
+      if (!ctx.user) {
+        window.location.href = "/login?next=/checkout";
+        return;
+      }
+
+      const cart = KK.getCart();
+      if (!cart.items || !cart.items.length) {
+        root.innerHTML = `
+          <div class="empty-state">
+            <h3>Your bag is empty</h3>
+            <p>Please add at least one dish to your bag before checking out.</p>
+            <a href="/menu" class="btn btn-primary btn-lg">Browse Food Menu</a>
+          </div>
+        `;
+        return;
+      }
+
+      const settings = KK.getSettings();
+      let fulfillment = "delivery";
+      let paymentMethod = "Cash on Delivery";
+
+      function calcDelivery() {
+        if (fulfillment === "pickup") return 0;
+        return cart.subtotal >= (settings.free_delivery_threshold_num || 3500)
+          ? 0
+          : settings.delivery_fee_num || 250;
+      }
+
+      function renderCheckout() {
+        const fee = calcDelivery();
+        const grandTotal = cart.subtotal + fee;
+
+        root.innerHTML = `
+          <form id="checkout-form" novalidate>
+            <div class="split-layout">
+              <div style="display:grid;gap:20px;">
+                <div id="checkout-alert"></div>
+
+                <!-- Fulfillment Type -->
+                <div class="card">
+                  <h3 class="font-serif" style="font-size:1.3rem;margin-bottom:14px;">1. Fulfillment Method</h3>
+                  <div class="radio-cards">
+                    <label class="radio-card ${fulfillment === "delivery" ? "selected" : ""}">
+                      <input type="radio" name="fulfillment" value="delivery" ${fulfillment === "delivery" ? "checked" : ""} />
+                      <div>
+                        <strong>Home Delivery</strong>
+                        <span>Est. ${KK.esc(settings.estimated_delivery_mins)} mins</span>
+                      </div>
+                    </label>
+                    <label class="radio-card ${fulfillment === "pickup" ? "selected" : ""}">
+                      <input type="radio" name="fulfillment" value="pickup" ${fulfillment === "pickup" ? "checked" : ""} />
+                      <div>
+                        <strong>Restaurant Pickup</strong>
+                        <span>No delivery charge</span>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Customer & Address Details -->
+                <div class="card">
+                  <h3 class="font-serif" style="font-size:1.3rem;margin-bottom:14px;">2. Recipient Details</h3>
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label class="form-label" for="co-name">Full Name</label>
+                      <input id="co-name" class="form-control" value="${KK.esc(ctx.user.full_name)}" required />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="co-phone">Phone Number</label>
+                      <input id="co-phone" type="tel" class="form-control" value="${KK.esc(ctx.user.phone)}" required />
+                    </div>
+                    <div class="form-group full" id="address-wrap" style="${fulfillment === "pickup" ? "display:none;" : ""}">
+                      <label class="form-label" for="co-address">Delivery Address</label>
+                      <input id="co-address" class="form-control" value="${KK.esc(ctx.user.address)}" placeholder="House #, Street, Sector / Area" />
+                    </div>
+                    <div class="form-group" id="city-wrap" style="${fulfillment === "pickup" ? "display:none;" : ""}">
+                      <label class="form-label" for="co-city">City</label>
+                      <input id="co-city" class="form-control" value="${KK.esc(ctx.user.city || "Islamabad")}" />
+                    </div>
+                    <div class="form-group full" id="pickup-info" style="${fulfillment === "pickup" ? "" : "display:none;"}">
+                      <div class="alert alert-info" style="margin:0;">
+                        <strong>Pickup Location:</strong>&nbsp;${KK.esc(settings.address)} &bull; ${KK.esc(settings.opening_hours)}
+                      </div>
+                    </div>
+                    <div class="form-group full">
+                      <label class="form-label" for="co-notes">Delivery or Kitchen Instructions (Optional)</label>
+                      <textarea id="co-notes" class="form-control" placeholder="Landmark, gate code, extra raita, spice preference..."></textarea>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="card">
+                  <h3 class="font-serif" style="font-size:1.3rem;margin-bottom:14px;">3. Payment Method</h3>
+                  <div class="radio-cards three">
+                    ${["Cash on Delivery", "Bank Transfer / Raast", "Card on Delivery"]
+                      .map(
+                        (pm) => `
+                      <label class="radio-card ${paymentMethod === pm ? "selected" : ""}">
+                        <input type="radio" name="payment_method" value="${KK.esc(pm)}" ${paymentMethod === pm ? "checked" : ""} />
+                        <div>
+                          <strong>${KK.esc(pm)}</strong>
+                          <span>${pm === "Cash on Delivery" ? "Pay when delivered" : pm === "Card on Delivery" ? "POS terminal at door" : "Transfer confirmation"}</span>
+                        </div>
+                      </label>
+                    `
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Summary -->
+              <aside class="card summary-card">
+                <h3 class="font-serif" style="font-size:1.35rem;margin-bottom:14px;">Order Summary</h3>
+                <div style="display:grid;gap:12px;margin-bottom:16px;max-height:280px;overflow-y:auto;">
+                  ${cart.items
+                    .map(
+                      (i) => `
+                    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:0.88rem;">
+                      <div style="display:flex;gap:10px;align-items:center;min-width:0;">
+                        <img src="${KK.esc(i.image_url)}" alt="" style="width:46px;height:40px;border-radius:8px;object-fit:cover;flex-shrink:0;" />
+                        <div style="min-width:0;">
+                          <div style="font-weight:600;color:var(--kk-charcoal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${KK.esc(i.name)}</div>
+                          <div style="font-size:0.77rem;color:var(--kk-ink-subtle);">Qty: ${i.quantity}</div>
+                        </div>
+                      </div>
+                      <strong class="tabular" style="flex-shrink:0;">${KK.formatPKR(i.line_total)}</strong>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+                <div style="border-top:1px solid var(--kk-border);padding-top:12px;">
+                  <div class="summary-row"><span>Subtotal</span><strong class="tabular">${KK.formatPKR(cart.subtotal)}</strong></div>
+                  <div class="summary-row"><span>${fulfillment === "pickup" ? "Pickup" : "Delivery Fee"}</span><strong class="tabular">${fee === 0 ? "Free" : KK.formatPKR(fee)}</strong></div>
+                  <div class="summary-row total"><span>Total Payable</span><span class="tabular">${KK.formatPKR(grandTotal)}</span></div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="place-order-btn" style="margin-top:18px;">
+                  Place Order &bull; ${KK.formatPKR(grandTotal)}
+                </button>
+                <a href="/cart" class="btn btn-outline btn-block btn-sm" style="margin-top:8px;">&larr; Edit Cart</a>
+              </aside>
+            </div>
+          </form>
+        `;
+
+        root.querySelectorAll('input[name="fulfillment"]').forEach((r) => {
+          r.addEventListener("change", () => {
+            fulfillment = r.value;
+            renderCheckout();
+          });
+        });
+        root.querySelectorAll('input[name="payment_method"]').forEach((r) => {
+          r.addEventListener("change", () => {
+            paymentMethod = r.value;
+            root.querySelectorAll('input[name="payment_method"]').forEach((x) => {
+              x.closest(".radio-card").classList.toggle("selected", x.checked);
+            });
+          });
+        });
+
+        document.getElementById("checkout-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const alertEl = document.getElementById("checkout-alert");
+          alertEl.innerHTML = "";
+          const btn = document.getElementById("place-order-btn");
+          const payload = {
+            fulfillment_type: fulfillment,
+            payment_method: paymentMethod,
+            customer_name: document.getElementById("co-name").value.trim(),
+            customer_phone: document.getElementById("co-phone").value.trim(),
+            delivery_address: document.getElementById("co-address").value.trim(),
+            delivery_city: document.getElementById("co-city").value.trim() || "Islamabad",
+            special_notes: document.getElementById("co-notes").value.trim(),
+          };
+          btn.disabled = true;
+          btn.textContent = "Placing your order...";
+          try {
+            const res = await KK.api("/api/orders", { method: "POST", body: payload });
+            await KK.refreshCart();
+            const o = res.order;
+            root.innerHTML = `
+              <div class="card" style="max-width:680px;margin:0 auto;text-align:center;padding:42px 32px;">
+                <div style="width:64px;height:64px;border-radius:50%;background:var(--kk-emerald-soft);color:var(--kk-emerald);display:grid;place-items:center;margin:0 auto 18px;">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <span class="eyebrow" style="justify-content:center;">Order Confirmed</span>
+                <h2 class="font-serif" style="font-size:2.1rem;margin:10px 0 8px;color:var(--kk-charcoal);">Thank You, ${KK.esc(o.customer_name)}!</h2>
+                <p class="muted" style="margin:0 0 22px;">Our kitchen has received your order and will start preparing it right away.</p>
+                <div style="background:var(--kk-bg);border:1px solid var(--kk-border);border-radius:12px;padding:18px;text-align:left;margin-bottom:24px;">
+                  <div class="summary-row"><span>Order Number</span><strong class="tabular">${KK.esc(o.order_number)}</strong></div>
+                  <div class="summary-row"><span>Status</span><span class="badge badge-warning">${KK.esc(o.status)}</span></div>
+                  <div class="summary-row"><span>Fulfillment</span><strong style="text-transform:capitalize;">${KK.esc(o.fulfillment_type)}</strong></div>
+                  <div class="summary-row"><span>Payment</span><strong>${KK.esc(o.payment_method)}</strong></div>
+                  <div class="summary-row"><span>Address</span><strong style="text-align:right;max-width:60%;">${KK.esc(o.delivery_address)}</strong></div>
+                  <div class="summary-row total"><span>Total Amount</span><span class="tabular">${KK.formatPKR(o.total_amount)}</span></div>
+                </div>
+                <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+                  <a href="/orders" class="btn btn-primary btn-lg">Track My Order</a>
+                  <a href="/menu" class="btn btn-outline btn-lg">Order More</a>
+                </div>
+              </div>
+            `;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } catch (err) {
+            alertEl.innerHTML = `<div class="alert alert-error">${KK.esc(err.message)}</div>`;
+            btn.disabled = false;
+            btn.textContent = `Place Order • ${KK.formatPKR(grandTotal)}`;
+          }
+        });
+      }
+
+      renderCheckout();
+    })();
+  </script>
+</body>
+</html>

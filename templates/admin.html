@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Karakoram Kitchen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body>
+  <div id="admin-gate" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px;background:var(--kk-bg);">
+    <div class="card" style="max-width:440px;width:100%;text-align:center;padding:36px;">
+      <h2 class="font-serif" style="font-size:1.7rem;margin-bottom:8px;">Administrator Access Required</h2>
+      <p class="muted" style="margin:0 0 22px;">Please sign in with an administrator account to manage Karakoram Kitchen products, categories, customers, and orders.</p>
+      <a href="/login?next=/admin" class="btn btn-primary btn-block btn-lg">Sign In as Admin</a>
+      <a href="/" class="btn btn-outline btn-block btn-sm" style="margin-top:10px;">Back to Storefront</a>
+    </div>
+  </div>
+
+  <div class="admin-shell" id="admin-app" style="display:none;">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="admin-sidebar">
+      <a href="/" class="admin-brand">
+        <span class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Karakoram Kitchen</span>
+          <span class="brand-sub">Admin Console</span>
+        </span>
+      </a>
+
+      <nav class="admin-nav" aria-label="Admin sections">
+        <button type="button" class="admin-nav-btn active" data-tab="overview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          Overview
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="orders">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>
+          Orders
+          <span class="admin-nav-badge" id="badge-active-orders">0</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="products">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+          Products
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="categories">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+          Categories
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="customers">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Customers
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <a href="/" class="admin-nav-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+          View Storefront
+        </a>
+        <button type="button" class="admin-nav-btn" id="admin-logout" style="color:#fda29b;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button type="button" class="icon-btn admin-mobile-menu" id="admin-menu-toggle" aria-label="Toggle sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 id="admin-page-title">Dashboard Overview</h1>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button type="button" class="btn btn-outline btn-sm" id="admin-refresh-btn">Refresh Data</button>
+          <span id="admin-user-label" style="font-size:0.86rem;font-weight:600;color:var(--kk-ink-muted);"></span>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <!-- OVERVIEW TAB -->
+        <section class="admin-tab active" id="tab-overview">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Revenue</span>
+                <span class="kpi-icon emerald">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpi-revenue">PKR 0</div>
+              <div class="kpi-sub">Excludes cancelled orders</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Orders</span>
+                <span class="kpi-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpi-orders">0</div>
+              <div class="kpi-sub"><span id="kpi-active-orders">0</span> in progress</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Menu Products</span>
+                <span class="kpi-icon gold">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpi-products">0</div>
+              <div class="kpi-sub"><span id="kpi-categories">0</span> categories</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Registered Customers</span>
+                <span class="kpi-icon dark">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpi-customers">0</div>
+              <div class="kpi-sub">Active customer accounts</div>
+            </div>
+          </div>
+
+          <div class="admin-grid-2">
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3>Order Status Breakdown</h3>
+              </div>
+              <div class="panel-body" id="overview-status-bars"></div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-header">
+                <h3>Menu &amp; Sales by Category</h3>
+              </div>
+              <div class="panel-body" id="overview-category-bars"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Recent Orders</h3>
+              <button type="button" class="btn btn-outline btn-sm" id="jump-all-orders">Manage All Orders &rarr;</button>
+            </div>
+            <div class="table-wrap" id="overview-recent-orders"></div>
+          </div>
+        </section>
+
+        <!-- ORDERS TAB -->
+        <section class="admin-tab" id="tab-orders">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>All Customer Orders</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <input id="orders-search" class="form-control" style="width:230px;height:38px;" placeholder="Search order #, name, phone..." />
+                <select id="orders-status-filter" class="status-select" style="height:38px;">
+                  <option value="All">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Preparing">Preparing</option>
+                  <option value="Out for Delivery">Out for Delivery</option>
+                  <option value="Delivered">Delivered</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap" id="admin-orders-table"></div>
+          </div>
+        </section>
+
+        <!-- PRODUCTS TAB -->
+        <section class="admin-tab" id="tab-products">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Menu Products</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <input id="products-search" class="form-control" style="width:220px;height:38px;" placeholder="Search dishes..." />
+                <select id="products-cat-filter" class="status-select" style="height:38px;">
+                  <option value="all">All Categories</option>
+                </select>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-add-product">+ Add New Dish</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="admin-products-table"></div>
+          </div>
+        </section>
+
+        <!-- CATEGORIES TAB -->
+        <section class="admin-tab" id="tab-categories">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Menu Categories</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-add-category">+ Add Category</button>
+            </div>
+            <div class="table-wrap" id="admin-categories-table"></div>
+          </div>
+        </section>
+
+        <!-- CUSTOMERS TAB -->
+        <section class="admin-tab" id="tab-customers">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Registered Customers</h3>
+              <input id="customers-search" class="form-control" style="width:240px;height:38px;" placeholder="Search name, email, city..." />
+            </div>
+            <div class="table-wrap" id="admin-customers-table"></div>
+          </div>
+        </section>
+
+        <!-- SETTINGS TAB -->
+        <section class="admin-tab" id="tab-settings">
+          <div class="panel-card" style="max-width:740px;">
+            <div class="panel-header">
+              <h3>Restaurant &amp; Delivery Settings</h3>
+            </div>
+            <div class="panel-body">
+              <div id="settings-alert"></div>
+              <form id="settings-form" class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="set-name">Restaurant Name</label>
+                  <input id="set-name" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-phone">Phone Number</label>
+                  <input id="set-phone" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-email">Orders Email</label>
+                  <input id="set-email" type="email" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-hours">Opening Hours</label>
+                  <input id="set-hours" class="form-control" required />
+                </div>
+                <div class="form-group full">
+                  <label class="form-label" for="set-address">Restaurant Address</label>
+                  <input id="set-address" class="form-control" required />
+                </div>
+                <div class="form-group full">
+                  <label class="form-label" for="set-tagline">Brand Tagline</label>
+                  <input id="set-tagline" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-fee">Delivery Fee (PKR)</label>
+                  <input id="set-fee" type="number" min="0" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-threshold">Free Delivery Threshold (PKR)</label>
+                  <input id="set-threshold" type="number" min="0" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-eta">Est. Delivery Time (mins)</label>
+                  <input id="set-eta" class="form-control" placeholder="35–50" />
+                </div>
+                <div class="form-group full" style="margin-top:8px;">
+                  <button type="submit" class="btn btn-primary" style="width:max-content;">Save Restaurant Settings</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Admin Reusable Modal -->
+  <div class="modal-backdrop" id="admin-modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" style="width:min(680px,100%);">
+      <div class="modal-header">
+        <h3 class="font-serif" id="admin-modal-title" style="font-size:1.3rem;">Modal</h3>
+        <button type="button" class="icon-btn" id="admin-modal-close" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="admin-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

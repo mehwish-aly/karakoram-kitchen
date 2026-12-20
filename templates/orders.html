@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders &amp; Profile — Karakoram Kitchen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div id="kk-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <span class="eyebrow" style="color:#f6b394;">Customer Portal</span>
+      <h1>My Orders &amp; Account</h1>
+      <p>Track live preparation status, view past receipts, and keep your delivery details up to date.</p>
+    </div>
+  </section>
+
+  <main class="section" style="padding-top:38px;">
+    <div class="container">
+      <div class="split-layout">
+        <!-- Orders Column -->
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h2 class="font-serif" style="font-size:1.6rem;">Order History</h2>
+            <button type="button" class="btn btn-outline btn-sm" id="refresh-orders">Refresh Status</button>
+          </div>
+          <div id="orders-list">
+            <div class="skeleton" style="height:180px;margin-bottom:16px;"></div>
+          </div>
+        </div>
+
+        <!-- Profile Column -->
+        <aside style="display:grid;gap:20px;">
+          <div class="card">
+            <h3 class="font-serif" style="font-size:1.3rem;margin-bottom:14px;">Delivery Profile</h3>
+            <div id="profile-alert"></div>
+            <form id="profile-form" style="display:grid;gap:12px;">
+              <div class="form-group">
+                <label class="form-label" for="prof-name">Full Name</label>
+                <input id="prof-name" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof-email">Email</label>
+                <input id="prof-email" class="form-control" disabled />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof-phone">Phone Number</label>
+                <input id="prof-phone" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof-address">Default Delivery Address</label>
+                <input id="prof-address" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="prof-city">City</label>
+                <input id="prof-city" class="form-control" required />
+              </div>
+              <button type="submit" class="btn btn-dark btn-block">Save Profile Details</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 class="font-serif" style="font-size:1.25rem;margin-bottom:12px;">Change Password</h3>
+            <div id="pw-alert"></div>
+            <form id="pw-form" style="display:grid;gap:12px;">
+              <div class="form-group">
+                <label class="form-label" for="pw-cur">Current Password</label>
+                <input id="pw-cur" type="password" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pw-new">New Password</label>
+                <input id="pw-new" type="password" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="pw-conf">Confirm New Password</label>
+                <input id="pw-conf" type="password" class="form-control" required />
+              </div>
+              <button type="submit" class="btn btn-outline btn-block">Update Password</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div id="kk-footer"></div>
+
+  <script src="/static/js/app.js"></script>
+  <script>
+    (async () => {
+      const ctx = await KK.init();
+      if (!ctx.user) {
+        window.location.href = "/login?next=/orders";
+        return;
+      }
+
+      document.getElementById("prof-name").value = ctx.user.full_name || "";
+      document.getElementById("prof-email").value = ctx.user.email || "";
+      document.getElementById("prof-phone").value = ctx.user.phone || "";
+      document.getElementById("prof-address").value = ctx.user.address || "";
+      document.getElementById("prof-city").value = ctx.user.city || "";
+
+      const STEPS = ["Pending", "Confirmed", "Preparing", "Out for Delivery", "Delivered"];
+
+      function renderTimeline(status) {
+        if (status === "Cancelled") {
+          return `<div class="alert alert-error" style="margin:14px 0 12px;">This order was cancelled. Please contact the restaurant if you have questions.</div>`;
+        }
+        const curIdx = STEPS.indexOf(status);
+        return `
+          <div class="order-timeline">
+            ${STEPS.map((s, idx) => {
+              const cls = idx < curIdx ? "done" : idx === curIdx ? "current" : "";
+              return `
+                <div class="order-step ${cls}">
+                  <div class="step-dot">${idx <= curIdx ? "✓" : idx + 1}</div>
+                  <div class="step-label">${s}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      async function loadOrders() {
+        const list = document.getElementById("orders-list");
+        try {
+          const res = await KK.api("/api/orders");
+          const orders = res.orders || [];
+          if (!orders.length) {
+            list.innerHTML = `
+              <div class="empty-state">
+                <h3>No orders yet</h3>
+                <p>Once you place an order, you can track its live kitchen progress and view full receipts right here.</p>
+                <a href="/menu" class="btn btn-primary">Explore Food Menu</a>
+              </div>
+            `;
+            return;
+          }
+          list.innerHTML = orders
+            .map(
+              (o) => `
+            <article class="order-card">
+              <div class="order-head">
+                <div>
+                  <strong class="tabular" style="font-size:1.05rem;color:var(--kk-charcoal);">${KK.esc(o.order_number)}</strong>
+                  <div class="muted" style="font-size:0.8rem;">${KK.formatDate(o.created_at)} &bull; ${KK.esc(o.payment_method)}</div>
+                </div>
+                <span class="badge ${KK.statusBadgeClass(o.status)}">${KK.esc(o.status)}</span>
+              </div>
+              ${renderTimeline(o.status)}
+              <div style="display:grid;gap:8px;margin-bottom:14px;">
+                ${o.items
+                  .map(
+                    (it) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;">
+                    <span><strong>${it.quantity}×</strong> ${KK.esc(it.product_name)}${it.notes ? ` <em class="muted">(${KK.esc(it.notes)})</em>` : ""}</span>
+                    <span class="tabular" style="font-weight:600;">${KK.formatPKR(it.line_total)}</span>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px solid var(--kk-border);font-size:0.86rem;">
+                <span class="muted">${KK.esc(o.delivery_address)}</span>
+                <strong class="tabular" style="font-size:1.04rem;color:var(--kk-charcoal);">Total: ${KK.formatPKR(o.total_amount)}</strong>
+              </div>
+            </article>
+          `
+            )
+            .join("");
+        } catch (err) {
+          KK.toast(err.message, "error");
+        }
+      }
+
+      document.getElementById("refresh-orders").addEventListener("click", () => {
+        loadOrders();
+        KK.toast("Order status refreshed.");
+      });
+
+      document.getElementById("profile-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const alertEl = document.getElementById("profile-alert");
+        alertEl.innerHTML = "";
+        try {
+          const res = await KK.api("/api/auth/profile", {
+            method: "PUT",
+            body: {
+              full_name: document.getElementById("prof-name").value.trim(),
+              phone: document.getElementById("prof-phone").value.trim(),
+              address: document.getElementById("prof-address").value.trim(),
+              city: document.getElementById("prof-city").value.trim(),
+            },
+          });
+          KK.setUser(res.user);
+          alertEl.innerHTML = `<div class="alert alert-success">Profile saved successfully.</div>`;
+        } catch (err) {
+          alertEl.innerHTML = `<div class="alert alert-error">${KK.esc(err.message)}</div>`;
+        }
+      });
+
+      document.getElementById("pw-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const alertEl = document.getElementById("pw-alert");
+        alertEl.innerHTML = "";
+        try {
+          await KK.api("/api/auth/password", {
+            method: "PUT",
+            body: {
+              current_password: document.getElementById("pw-cur").value,
+              new_password: document.getElementById("pw-new").value,
+              confirm_password: document.getElementById("pw-conf").value,
+            },
+          });
+          e.target.reset();
+          alertEl.innerHTML = `<div class="alert alert-success">Password updated successfully.</div>`;
+        } catch (err) {
+          alertEl.innerHTML = `<div class="alert alert-error">${KK.esc(err.message)}</div>`;
+        }
+      });
+
+      await loadOrders();
+    })();
+  </script>
+</body>
+</html>
