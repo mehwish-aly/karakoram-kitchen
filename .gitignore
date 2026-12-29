@@ -1,0 +1,18 @@
+# SQLite database files (auto-created on server startup)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+
+# User uploads
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Python / tooling caches
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
